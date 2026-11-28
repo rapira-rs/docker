@@ -22,7 +22,7 @@ FROM ghcr.io/rapira-rs/php:8.5-nts
 RUN docker-php-ext-install bcmath
 ```
 
-The Rapira image `ghcr.io/rapira-rs/rapira` uses the `nts` trixie image and adds its own extensions.
+The Rapira image `ghcr.io/rapira-rs/rapira` builds on the [official PHP images](https://hub.docker.com/_/php) (`php:8.4-zts-trixie`, `php:8.5-zts-trixie` and `php:8.6-cli-trixie`).
 
 ## Differences from the official image
 
