@@ -4,12 +4,12 @@
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc.
+# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 601e3d72b97ca388b5161cbf19587ad6d6f306f3.
 
 # The PHP source tarball, made from the signed php-src tag.
 FROM debian:trixie-slim AS php-source
 
-ENV GPG_KEYS 1198C0117593497A5EC5C199286AF1F9897469DC 49D9AF6BC72A80D6691719C8AA23F5BE9C7097D4 D95C03BC702BE9515344AE3374E44BC9067701A5
+ENV GPG_KEYS AFD8691FDAEDF03BDF6E460563F15A9B715376CA 9D7F99A0CB8F05C8A6958D6256A97AF7600A39A6 0616E93D95AF471243E26761770426E17EBBB3DD
 
 ARG PHP_VERSION
 RUN set -eux; \
@@ -28,7 +28,7 @@ RUN set -eux; \
 	scripts/dev/makedist "php-$PHP_VERSION"; \
 	mv "php-$PHP_VERSION.tar.xz" /php.tar.xz
 
-FROM alpine:3.23
+FROM alpine:3.25
 
 # dependencies required for running "phpize"
 # these get automatically installed and removed by "docker-php-ext-*" (unless they're already installed)
@@ -171,10 +171,6 @@ RUN set -eux; \
 		\
 # https://github.com/docker-library/php/pull/939#issuecomment-730501748
 		--enable-embed \
-		\
-		--enable-zts \
-# https://externals.io/message/118859
-		--disable-zend-signals \
 	; \
 	make -j "$(nproc)"; \
 	find -type f -name '*.a' -delete; \
@@ -215,11 +211,14 @@ RUN set -eux; \
 COPY docker-php-ext-* docker-php-entrypoint /usr/local/bin/
 COPY LICENSE.docker-library /usr/local/share/doc/docker-library-php/LICENSE
 
+# enable OPcache by default (https://wiki.php.net/rfc/make_opcache_required)
+RUN docker-php-ext-enable opcache
+
 # sodium was built as a shared module (so that it can be replaced later if so desired), so let's enable it too (https://github.com/docker-library/php/issues/598)
 RUN docker-php-ext-enable sodium
 
 LABEL org.opencontainers.image.title="PHP" \
-	org.opencontainers.image.description="ZTS PHP 8.5 on alpine3.23" \
+	org.opencontainers.image.description="NTS PHP 8.4 on alpine3.25" \
 	org.opencontainers.image.url="https://rapira.rs" \
 	org.opencontainers.image.source="https://github.com/rapira-rs/docker"
 ENTRYPOINT ["docker-php-entrypoint"]

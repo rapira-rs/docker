@@ -4,7 +4,7 @@
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc.
+# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 601e3d72b97ca388b5161cbf19587ad6d6f306f3.
 
 # The PHP source tarball, made from the signed php-src tag.
 FROM debian:trixie-slim AS php-source
@@ -49,7 +49,7 @@ ENV PHPIZE_DEPS \
 		gcc \
 		libc-dev \
 		make \
-		pkg-config \
+		pkgconf \
 		re2c
 
 # persistent / runtime deps

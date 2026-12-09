@@ -15,7 +15,7 @@
 		# https://github.com/docker-library/php/issues/1554
 		IN(rcVersion; "8.4", "8.5")
 -}}
-# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc.
+# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 601e3d72b97ca388b5161cbf19587ad6d6f306f3.
 
 # The PHP source tarball, made from the signed php-src tag.
 FROM debian:trixie-slim AS php-source
@@ -97,7 +97,7 @@ ENV PHPIZE_DEPS \
 		gcc \
 		libc-dev \
 		make \
-		{{ if is_alpine then "pkgconf" else "pkg-config" end }} \
+		pkgconf \
 		re2c
 
 # persistent / runtime deps
@@ -251,7 +251,7 @@ RUN set -eux; \
 # https://github.com/docker-library/php/issues/439
 		--with-mhash \
 		\
-{{ if rcVersion | IN("8.4", "8.5") then ( -}}
+{{ if IN(rcVersion; "8.4", "8.5") then ( -}}
 # https://github.com/docker-library/php/issues/822
 		--with-pic \
 		\

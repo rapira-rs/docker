@@ -4,7 +4,7 @@
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc.
+# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 601e3d72b97ca388b5161cbf19587ad6d6f306f3.
 
 # The PHP source tarball, made from the signed php-src tag.
 FROM debian:trixie-slim AS php-source
@@ -28,7 +28,7 @@ RUN set -eux; \
 	scripts/dev/makedist "php-$PHP_VERSION"; \
 	mv "php-$PHP_VERSION.tar.xz" /php.tar.xz
 
-FROM alpine:3.23
+FROM alpine:3.25
 
 # dependencies required for running "phpize"
 # these get automatically installed and removed by "docker-php-ext-*" (unless they're already installed)
@@ -171,6 +171,10 @@ RUN set -eux; \
 		\
 # https://github.com/docker-library/php/pull/939#issuecomment-730501748
 		--enable-embed \
+		\
+		--enable-zts \
+# https://externals.io/message/118859
+		--disable-zend-signals \
 	; \
 	make -j "$(nproc)"; \
 	find -type f -name '*.a' -delete; \
@@ -218,7 +222,7 @@ RUN docker-php-ext-enable opcache
 RUN docker-php-ext-enable sodium
 
 LABEL org.opencontainers.image.title="PHP" \
-	org.opencontainers.image.description="NTS PHP 8.4 on alpine3.23" \
+	org.opencontainers.image.description="ZTS PHP 8.4 on alpine3.25" \
 	org.opencontainers.image.url="https://rapira.rs" \
 	org.opencontainers.image.source="https://github.com/rapira-rs/docker"
 ENTRYPOINT ["docker-php-entrypoint"]
