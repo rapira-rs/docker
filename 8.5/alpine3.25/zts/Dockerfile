@@ -4,12 +4,12 @@
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc.
+# Based on Dockerfile-linux.template of https://github.com/docker-library/php at commit 601e3d72b97ca388b5161cbf19587ad6d6f306f3.
 
 # The PHP source tarball, made from the signed php-src tag.
 FROM debian:trixie-slim AS php-source
 
-ENV GPG_KEYS D95C03BC702BE9515344AE3374E44BC9067701A5 016895DE9A475111D537A6E69134FF30BC5A99B5 5CFF17B64DC1C244F5D0EAC3E43535E2EB19010E
+ENV GPG_KEYS 1198C0117593497A5EC5C199286AF1F9897469DC 49D9AF6BC72A80D6691719C8AA23F5BE9C7097D4 D95C03BC702BE9515344AE3374E44BC9067701A5
 
 ARG PHP_VERSION
 RUN set -eux; \
@@ -28,7 +28,7 @@ RUN set -eux; \
 	scripts/dev/makedist "php-$PHP_VERSION"; \
 	mv "php-$PHP_VERSION.tar.xz" /php.tar.xz
 
-FROM alpine:3.23
+FROM alpine:3.25
 
 # dependencies required for running "phpize"
 # these get automatically installed and removed by "docker-php-ext-*" (unless they're already installed)
@@ -96,6 +96,7 @@ RUN set -eux; \
 		libsodium-dev \
 		libxml2-dev \
 		linux-headers \
+		oniguruma-dev \
 		openssl-dev \
 		readline-dev \
 		sqlite-dev \
@@ -139,7 +140,11 @@ RUN set -eux; \
 # https://github.com/docker-library/php/issues/439
 		--with-mhash \
 		\
-# no --enable-pic; forcing PIC also removes -fpie from executable objects, preventing local-exec TLS: https://github.com/docker-library/php/pull/1692
+# https://github.com/docker-library/php/issues/822
+		--with-pic \
+		\
+# --enable-mbstring is included here because otherwise there's no way to get pecl to use it properly (see https://github.com/docker-library/php/issues/195)
+		--enable-mbstring \
 # --enable-mysqlnd is included here because it's harder to compile after the fact than extensions are (since it's a plugin for several extensions, not an extension in itself)
 		--enable-mysqlnd \
 # https://wiki.php.net/rfc/argon2_password_hash
@@ -160,9 +165,16 @@ RUN set -eux; \
 		--enable-phpdbg \
 		--enable-phpdbg-readline \
 		\
+# in PHP 7.4+, the pecl/pear installers are officially deprecated (requiring an explicit "--with-pear")
+		--with-pear \
+		\
 		\
 # https://github.com/docker-library/php/pull/939#issuecomment-730501748
 		--enable-embed \
+		\
+		--enable-zts \
+# https://externals.io/message/118859
+		--disable-zend-signals \
 	; \
 	make -j "$(nproc)"; \
 	find -type f -name '*.a' -delete; \
@@ -193,6 +205,10 @@ RUN set -eux; \
 	\
 	apk del --no-network .build-deps; \
 	\
+# update pecl channel definitions https://github.com/docker-library/php/issues/443
+	pecl update-channels; \
+	rm -rf /tmp/pear ~/.pearrc; \
+	\
 # smoke test
 	php --version
 
@@ -203,7 +219,7 @@ COPY LICENSE.docker-library /usr/local/share/doc/docker-library-php/LICENSE
 RUN docker-php-ext-enable sodium
 
 LABEL org.opencontainers.image.title="PHP" \
-	org.opencontainers.image.description="NTS PHP 8.6 on alpine3.23" \
+	org.opencontainers.image.description="ZTS PHP 8.5 on alpine3.25" \
 	org.opencontainers.image.url="https://rapira.rs" \
 	org.opencontainers.image.source="https://github.com/rapira-rs/docker"
 ENTRYPOINT ["docker-php-entrypoint"]

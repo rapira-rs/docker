@@ -6,10 +6,10 @@
 			"trixie/zts",
 			"bookworm/nts",
 			"bookworm/zts",
+			"alpine3.25/nts",
+			"alpine3.25/zts",
 			"alpine3.24/nts",
-			"alpine3.24/zts",
-			"alpine3.23/nts",
-			"alpine3.23/zts"
+			"alpine3.24/zts"
 		]
 	},
 	"8.5": {
@@ -19,10 +19,10 @@
 			"trixie/zts",
 			"bookworm/nts",
 			"bookworm/zts",
+			"alpine3.25/nts",
+			"alpine3.25/zts",
 			"alpine3.24/nts",
-			"alpine3.24/zts",
-			"alpine3.23/nts",
-			"alpine3.23/zts"
+			"alpine3.24/zts"
 		]
 	},
 	"8.6": {
@@ -32,10 +32,10 @@
 			"trixie/zts",
 			"bookworm/nts",
 			"bookworm/zts",
+			"alpine3.25/nts",
+			"alpine3.25/zts",
 			"alpine3.24/nts",
-			"alpine3.24/zts",
-			"alpine3.23/nts",
-			"alpine3.23/zts"
+			"alpine3.24/zts"
 		]
 	}
 }
