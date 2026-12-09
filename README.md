@@ -35,9 +35,9 @@ The Rapira image `ghcr.io/rapira-rs/rapira` builds on the [official PHP images](
 
 `versions.json` holds the PHP version of each minor. Renovate checks the php-src tags every 15 minutes, with the config in `renovate.json`. For a new patch tag `php-X.Y.Z`, it opens a pull request that changes the version of the minor, and merges it when the `Verify Templating` check passes.
 
-The `PHP images` workflow builds the images of a minor when its version changes on `main`. It builds the images of all minors when a generated Dockerfile or a `docker-php-*` script changes. A weekly `workflow_dispatch` with `force` builds all images again, so that they get the newest packages of the suite.
+The `PHP images` workflow builds the images of a minor when its version changes on `main`. It builds the images of all minors when a generated Dockerfile or a `docker-php-*` script changes, or when you run `workflow_dispatch` with `force`.
 
-Renovate and the weekly dispatch run as CronJobs in a Kubernetes cluster of the owner and sign in as the GitHub App `rapira-renovate`.
+Renovate and a daily upstream check for `docker-library/php` run as CronJobs in a Kubernetes cluster of the owner and sign in as the GitHub App `rapira-renovate`.
 
 ## Change the Dockerfiles
 
@@ -57,7 +57,7 @@ docker build -f 8.5/alpine3.24/nts/Dockerfile --build-arg PHP_VERSION=8.5.13 .
 
 `PHP_VERSION` must be 8.4.28, 8.5.13, 8.6.0 or a newer patch release of the minor. For older tags, `makedist` downloads the PEAR installer with wget, and the source stage has no wget.
 
-The template is based on `Dockerfile-linux.template` of [docker-library/php](https://github.com/docker-library/php) at commit `3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc`. Upstream changes are copied by hand.
+The template is based on `Dockerfile-linux.template` of [docker-library/php](https://github.com/docker-library/php) at commit `3b25f4162a9bd144d3f447d03cb8fe16c0d2c9cc`. A daily check opens a tracking issue in `rapira-rs/rapira` when watched upstream files change, and maintainers copy upstream changes by hand.
 
 ## License
 
