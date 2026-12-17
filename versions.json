@@ -13,7 +13,7 @@
 		]
 	},
 	"8.5": {
-		"version": "8.5.13",
+		"version": "8.5.14",
 		"variants": [
 			"trixie/nts",
 			"trixie/zts",
