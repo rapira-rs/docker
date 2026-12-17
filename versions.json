@@ -1,6 +1,6 @@
 {
 	"8.4": {
-		"version": "8.4.28",
+		"version": "8.4.29",
 		"variants": [
 			"trixie/nts",
 			"trixie/zts",
